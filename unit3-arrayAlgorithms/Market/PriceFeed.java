@@ -1,7 +1,10 @@
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
-import java.util.Locale;
 import java.util.Scanner;
 
 /**
@@ -17,7 +20,7 @@ import java.util.Scanner;
  */
 public class PriceFeed
 {
-    private static final String API_KEY = "PASTE_YOUR_KEY_HERE";
+    private static final String API_KEY = loadApiKey("FINN_API_KEY");
     private static final int POLL_MS = 2000;   // one request every 2 seconds (free limit: 60 per minute per key)
 
     private String symbol;
@@ -30,11 +33,61 @@ public class PriceFeed
         first = true;
     }
 
-  
+    /**
+     * Load API key from .env file in the Market directory
+     */
+    private static String loadApiKey(String envKey)
+    {
+        try
+        {
+            // Try different paths to find .env
+            String[] pathCandidates = {
+                "Market/.env",
+                ".env",
+                new File(PriceFeed.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getParent() + File.separator + ".env"
+            };
+
+            File envFile = null;
+            for (String path : pathCandidates)
+            {
+                File f = new File(path);
+                if (f.exists())
+                {
+                    envFile = f;
+                    break;
+                }
+            }
+
+            if (envFile == null || !envFile.exists())
+            {
+                throw new IOException(".env file not found in any standard location");
+            }
+
+            BufferedReader reader = new BufferedReader(new FileReader(envFile));
+            String line;
+            String prefix = envKey + "=";
+            while ((line = reader.readLine()) != null)
+            {
+                if (line.trim().startsWith(prefix))
+                {
+                    reader.close();
+                    return line.substring(prefix.length()).trim();
+                }
+            }
+            reader.close();
+        }
+        catch (Exception e)
+        {
+            System.err.println("Warning: Could not load .env file: " + e.getMessage());
+        }
+        return "PASTE_YOUR_KEY_HERE";
+    }
+
+
 
     // Finnhub response: {"c":189.84,"d":1.2,"dp":0.63,...}
     // c (current price) is always the first value, so read only up to the first comma
-    public double fetchPrice() throws Exception
+    public String fetchPrice() throws Exception
     {
         String url = "https://finnhub.io/api/v1/quote?symbol=" + symbol + "&token=" + API_KEY;
         String data = readUrl(url);
@@ -47,7 +100,7 @@ public class PriceFeed
         {
             throw new Exception("No price for \"" + symbol + "\". Check the symbol.");
         }
-        return price;
+        return data;
     }
 
     private String readUrl(String address) throws Exception
@@ -65,5 +118,15 @@ public class PriceFeed
         String data = in.nextLine();   // the whole response is one line
         in.close();
         return data;
+    }
+
+    public static void main(String[] args) {
+        PriceFeed priceFeed = new PriceFeed("AAPL");
+
+        try {
+            System.out.println(priceFeed.fetchPrice());
+        } catch (Exception e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
