@@ -19,7 +19,7 @@ public class FileRead {
                 countdays=0;
                 countdays++;
                 total=total+Integer.parseInt(tokens[2]);
-            }else if (user.equals(tokens[0])){
+            }else if ( user.equals(tokens[0])){
                 total=total+Integer.parseInt(tokens[2]);
                 countdays++;
             }
