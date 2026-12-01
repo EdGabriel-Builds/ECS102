@@ -27,20 +27,21 @@ public class PriceFeed
     private double lastPrice;
     private boolean first;
 
-    public PriceFeed(String symbol)
-    {
-        this.symbol = symbol.toUpperCase();
-        first = true;
-    }
-
     /**
-     * Load API key from .env file in the Market directory
+     * Load API key from environment variable (launch.json) first, then .env file as fallback
      */
     private static String loadApiKey(String envKey)
     {
+        // Try environment variable first (from launch.json)
+        String envValue = System.getenv(envKey);
+        if (envValue != null && !envValue.isEmpty())
+        {
+            return envValue;
+        }
+
+        // Fall back to .env file
         try
         {
-            // Try different paths to find .env
             String[] pathCandidates = {
                 "Market/.env",
                 ".env",
@@ -58,23 +59,21 @@ public class PriceFeed
                 }
             }
 
-            if (envFile == null || !envFile.exists())
+            if (envFile != null && envFile.exists())
             {
-                throw new IOException(".env file not found in any standard location");
-            }
-
-            BufferedReader reader = new BufferedReader(new FileReader(envFile));
-            String line;
-            String prefix = envKey + "=";
-            while ((line = reader.readLine()) != null)
-            {
-                if (line.trim().startsWith(prefix))
+                BufferedReader reader = new BufferedReader(new FileReader(envFile));
+                String line;
+                String prefix = envKey + "=";
+                while ((line = reader.readLine()) != null)
                 {
-                    reader.close();
-                    return line.substring(prefix.length()).trim();
+                    if (line.trim().startsWith(prefix))
+                    {
+                        reader.close();
+                        return line.substring(prefix.length()).trim();
+                    }
                 }
+                reader.close();
             }
-            reader.close();
         }
         catch (Exception e)
         {
@@ -83,6 +82,11 @@ public class PriceFeed
         return "PASTE_YOUR_KEY_HERE";
     }
 
+    public PriceFeed(String symbol)
+    {
+        this.symbol = symbol.toUpperCase();
+        first = true;
+    }
 
 
     // Finnhub response: {"c":189.84,"d":1.2,"dp":0.63,...}
