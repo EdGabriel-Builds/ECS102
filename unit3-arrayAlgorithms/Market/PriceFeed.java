@@ -27,14 +27,11 @@ public class PriceFeed
     private double lastPrice;
     private boolean first;
 
-    /**
-     * Load API key from environment variable (launch.json) first, then .env file as fallback
-     */
     private static String loadApiKey(String envKey)
     {
         // Try environment variable first (from launch.json)
         String envValue = System.getenv(envKey);
-        if (envValue != null && !envValue.isEmpty())
+        if (envValue != null && !envValue.isEmpty() && !envValue.equals("PASTE_YOUR_KEY_HERE"))
         {
             return envValue;
         }
@@ -79,7 +76,7 @@ public class PriceFeed
         {
             System.err.println("Warning: Could not load .env file: " + e.getMessage());
         }
-        return "PASTE_YOUR_KEY_HERE";
+        return null;
     }
 
     public PriceFeed(String symbol)
