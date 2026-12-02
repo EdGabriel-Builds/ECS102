@@ -1,0 +1,24 @@
+public class MarketRunner {
+    public static void main(String[] args){
+        PriceFeed feed = new PriceFeed("ANT");
+        MarketMonitor market = new MarketMonitor();
+        int count=0;
+        try{
+            while(count!=50){
+                double price=feed.fetchPrice();
+                market.processTick(price);
+                System.out.println(market);
+                if (market.isAlert())
+                {
+                    System.out.println("ALERT");
+                }
+                Thread.sleep(5000);
+                count++;
+
+            }
+       }catch(Exception e){
+        System.out.println(e);
+       }
+    }
+    
+}
