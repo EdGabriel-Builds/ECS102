@@ -1,6 +1,6 @@
 public class MarketRunner {
     public static void main(String[] args){
-        PriceFeed feed = new PriceFeed("ANT");
+        PriceFeed feed = new PriceFeed("NVDA");
         MarketMonitor market = new MarketMonitor();
         int count=0;
         try{
