@@ -1,1 +1,6 @@
 .DS_Store
+
+# Secrets: ignore env files in every folder
+.env
+.env.*
+!.env.example
