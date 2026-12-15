@@ -1,15 +1,29 @@
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.FileNotFoundException;
 
 public class FileOperator {
-    private File myFile;
-    private Scanner fileReader;
+    private static File myFile;
+    private static Scanner fileReader;
 
     public static ArrayList<String> getStringData(String filename) {
-        ArrayList<String> data = new ArrayList<String>();
+        ArrayList<String> list = new ArrayList<String>();
+        
+        try {
+            myFile = new File(filename);
+            fileReader = new Scanner(myFile);
+
+            while (fileReader.hasNextLine()) {
+                list.add(fileReader.nextLine());
+            }
+
+        } catch (FileNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
+
         
         
-        return data;
+        return list;
     }
 }
