@@ -24,7 +24,7 @@ public class SocialMedia {
         ArrayList<String> matches = new ArrayList<String>();
 
         for (String post : posts) {
-            if (post.toLowerCase().contains(tag.toLowerCase())) {
+            if (post.toLowerCase().indexOf(hashtag.toLowerCase()) >= 0) {
                 matches.add(post);
             }
         }
@@ -54,6 +54,9 @@ public class SocialMedia {
         System.out.println("Posts with at least 80 characters: " + SocialMedia.postsWithLength(80));
         // Test postsWithHashtag Marvel/ Test postsWithHashtag EndgameHype
         for (String post : SocialMedia.postsWithHashtag("EndgameHype")) {
+            System.out.println(post);
+        }
+        for (String post : SocialMedia.postsWithHashtag("Marvel")) {
             System.out.println(post);
         }
     }
